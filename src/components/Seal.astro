@@ -1,0 +1,40 @@
+---
+import { shop } from "../content";
+const edge =
+  Array.from({ length: 720 }, (_, k) => {
+    const t = (k * Math.PI) / 360,
+      r = 76 + 1.5 * Math.cos(32 * t);
+    return (
+      (k ? "L" : "M") +
+      (80 + Math.cos(t) * r).toFixed(2) +
+      " " +
+      (80 + Math.sin(t) * r).toFixed(2)
+    );
+  }).join("") + "Z";
+---
+
+<svg class="seal" viewBox="0 0 160 160" aria-hidden="true">
+  <defs>
+    <path id="topArc" d="M26 80a54 54 0 0 1 108 0" />
+    <path id="bottomArc" d="M18 80a62 62 0 0 0 124 0" />
+  </defs>
+  <path d={edge} stroke="currentColor" stroke-width="2" fill="var(--paper)" />
+  <g fill="none" stroke="currentColor">
+    <circle cx="80" cy="80" r="71" />
+    <circle cx="80" cy="80" r="47" />
+  </g>
+  <g fill="currentColor" text-anchor="middle">
+    <text>
+      <textPath href="#topArc" startOffset="50%">
+        FORT WORTH
+      </textPath>
+    </text>
+    <text>
+      <textPath href="#bottomArc" startOffset="50%">
+        SINCE {shop.founded}
+      </textPath>
+    </text>
+    <path d="M21 73l2 5 5 2-5 2-2 5-2-5-5-2 5-2ZM139 73l2 5 5 2-5 2-2 5-2-5-5-2 5-2Z" />
+    <use href="#croissant" x="39" y="55" width="82" height="50" />
+  </g>
+</svg>

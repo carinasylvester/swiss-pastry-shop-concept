@@ -1,0 +1,122 @@
+---
+import { shop, tel } from "../content";
+import Icon from "./Icon.astro";
+import Photo from "./Photo.astro";
+---
+
+<section
+  class="case wrap section"
+  id="pastry-case"
+  aria-labelledby="case-heading"
+>
+  <div class="case-title">
+    <span class="label">The pastry case</span>
+    <h2 id="case-heading">
+      There’s more
+      <br />
+      <em>in the case.</em>
+    </h2>
+  </div>
+  <div class="portraits">
+    {shop.products.map((item, i) => (
+      <figure id={"item-" + i} class:list={["portrait", { current: i === 0 }]}>
+        <Photo name={item.image} alt={item.alt} />
+        <figcaption>
+          <b>{item.name}</b>
+          {item.description}
+        </figcaption>
+      </figure>
+    ))}
+    <div class="controls">
+      <button aria-label="Previous pastry">
+        <Icon name="arrow" />
+      </button>
+      <button aria-label="Next pastry">
+        <Icon name="arrow" />
+      </button>
+    </div>
+  </div>
+  <div class="index">
+    {shop.products.map((item, i) => (
+      <button
+        aria-pressed={i === 0 ? "true" : "false"}
+        aria-controls={"item-" + i}
+      >
+        <small>{String(i + 1).padStart(2, "0")}</small>
+        {item.name}
+        <Icon name="arrow" />
+      </button>
+    ))}
+  </div>
+  <div class="case-note">
+    <p>{shop.selection}</p>
+    <a class="text-link" href={tel}>
+      Call the Bakery <Icon name="phone" />
+    </a>
+  </div>
+</section>
+<script>
+  const section = document.querySelector<HTMLElement>(".case")!;
+  const list = Array.from(
+    section.querySelectorAll<HTMLButtonElement>(".index button"),
+  );
+  const portraits = section.querySelectorAll<HTMLElement>("figure");
+  const group = section.querySelector<HTMLElement>(".portraits")!;
+  const controls =
+    section.querySelectorAll<HTMLButtonElement>(".controls button");
+  let current = 0;
+  function select(index: number) {
+    current = (index + list.length) % list.length;
+    list.forEach((button, i) => {
+      button.setAttribute("aria-pressed", String(i === current));
+      portraits[i].classList.toggle("current", i === current);
+      portraits[i].setAttribute("aria-hidden", String(i !== current));
+    });
+  }
+  list.forEach((btn, i) => {
+    btn.onclick = (e) => {
+      select(i);
+      if (
+        e.detail > 0 &&
+        matchMedia("(max-width:760px)").matches &&
+        group.getBoundingClientRect().top < 50
+      )
+        group.scrollIntoView({ block: "start" });
+    };
+    btn.addEventListener("keydown", (e) => {
+      if (["ArrowUp", "ArrowDown", "Home", "End"].includes(e.key)) {
+        e.preventDefault();
+        select(
+          e.key === "Home"
+            ? 0
+            : e.key === "End"
+              ? list.length - 1
+              : i + (e.key === "ArrowUp" ? -1 : 1),
+        );
+        list[current].focus();
+      }
+    });
+  });
+  controls.forEach(
+    (btn, i) => (btn.onclick = () => select(current + (i ? 1 : -1))),
+  );
+  let start: Touch | undefined;
+  group.addEventListener("touchstart", (e) => (start = e.touches[0]), {
+    passive: true,
+  });
+  group.addEventListener(
+    "touchend",
+    (e) => {
+      if (!start) return;
+      const dx = e.changedTouches[0].clientX - start.clientX;
+      const dy = e.changedTouches[0].clientY - start.clientY;
+      if (Math.abs(dx) > 45 && Math.abs(dx) > 1.4 * Math.abs(dy))
+        select(current + (dx < 0 ? 1 : -1));
+      start = undefined;
+    },
+    { passive: true },
+  );
+  select(0);
+  group.setAttribute("aria-live", "polite");
+  section.classList.add("interactive");
+</script>

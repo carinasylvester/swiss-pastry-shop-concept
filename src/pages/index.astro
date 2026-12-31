@@ -1,0 +1,356 @@
+---
+import "../site.css";
+import Header from "../components/Header.astro";
+import Marks from "../components/Marks.astro";
+import Seal from "../components/Seal.astro";
+import Icon from "../components/Icon.astro";
+import Photo from "../components/Photo.astro";
+import Forest from "../components/Forest.astro";
+import Case from "../components/Case.astro";
+import {
+  shop,
+  directions,
+  phone,
+  tel,
+  days,
+  closed,
+  times,
+  city,
+  nav,
+  base,
+  media,
+  publicURL,
+  indexable,
+} from "../content";
+const { name, address, hours, facebook, founded } = shop;
+const title = indexable
+  ? name + " | Black Forest Cake & Swiss Bakery in Fort Worth, TX"
+  : name + " | Unofficial Website Concept";
+const disclaimer = "Not affiliated with or endorsed by " + name + ".";
+const description = !indexable
+  ? "An independent website concept for a Fort Worth bakery. " +
+    disclaimer +
+    " Images are illustrative."
+  : "Home of Fort Worth’s Black Forest cake since " +
+    founded +
+    ". Visit our family bakery on West Vickery for almond meringue cake, pastries, pies and coffee. Call " +
+    phone +
+    " to order.";
+const share = publicURL
+  ? new URL("media/social.jpg", publicURL).href
+  : media("social.jpg");
+const data = {
+  "@context": "https://schema.org",
+  "@type": "Bakery",
+  name,
+  telephone: shop.telephone,
+  url: publicURL,
+  foundingDate: String(founded),
+  sameAs: [facebook],
+  image: publicURL ? share : undefined,
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: address.street,
+    addressLocality: address.city,
+    addressRegion: address.region,
+    postalCode: address.zip,
+    addressCountry: "US",
+  },
+  openingHoursSpecification: {
+    "@type": "OpeningHoursSpecification",
+    dayOfWeek: hours.days.map((d) => "https://schema.org/" + d),
+    opens: hours.opens,
+    closes: hours.closes,
+  },
+  specialOpeningHoursSpecification: shop.holidays.map((h) => ({
+    "@type": "OpeningHoursSpecification",
+    validFrom: h.date,
+    validThrough: h.date,
+    opens: h.hours?.opens ?? "00:00",
+    closes: h.hours?.closes ?? "00:00",
+  })),
+};
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta
+      name="robots"
+      content={indexable ? "index, follow" : "noindex, nofollow, noarchive"}
+    />
+    <meta name="theme-color" content="#fbf6ec" />
+    <link rel="icon" href={base + "favicon.svg"} type="image/svg+xml" />
+    {publicURL && <link rel="canonical" href={publicURL} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {publicURL && <meta property="og:url" content={publicURL} />}
+    <meta property="og:image" content={share} />
+    <meta
+      property="og:image:alt"
+      content="Swiss Pastry Shop’s signature almond meringue cake"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    {indexable && (
+      <script
+        type="application/ld+json"
+        set:html={JSON.stringify(data).replaceAll("<", "\\u003c")}
+      />
+    )}
+    {["normal", "italic"].map((style) => (
+      <link
+        rel="preload"
+        href={media("fraunces-" + style + ".woff2")}
+        as="font"
+        type="font/woff2"
+        crossorigin="anonymous"
+      />
+    ))}
+    <style
+      is:inline
+      set:html={`
+ ${["normal", "italic"].map((s) => "@font-face{font-family:Fraunces;font-weight:100 900;font-style:" + s + ';font-display:swap;src:url("' + media("fraunces-" + s + ".woff2") + '") format("woff2")}').join("")}
+ @font-face{font-family:DM;font-weight:100 900;font-display:swap;src:url("${media("dm-sans-normal.woff2")}") format("woff2")}
+ :root{--grain:url("${base}paper.svg");--logo:url("${media("wordmark.webp")}");--scene:url("${media("panorama.webp")}")}
+`}
+    />
+    <noscript>
+      <style>
+        .mast button {
+          display: none !important;
+        }
+        header {
+          position: relative !important;
+        }
+      </style>
+    </noscript>
+  </head>
+  <body id="top">
+    <a class="skip" href="#main">
+      Skip to content
+    </a>
+    <Marks />
+    {!indexable && (
+      <aside class="concept-note">
+        <strong>Unofficial concept</strong>
+        <span>{disclaimer}</span>
+      </aside>
+    )}
+    <Header />
+    <main id="main">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-inner">
+          <span class="label origin">
+            <span class="flag"></span>Fort Worth, Texas{" "}
+            <span class="dot"></span> Est. {founded}
+          </span>
+          <h1 id="hero-title">
+            Fort Worth’s
+            <br />
+            <em>Black Forest</em>
+            <br />
+            Cake.
+            <svg aria-hidden="true" viewBox="0 0 110 46">
+              <use href="#sprig" />
+            </svg>
+          </h1>
+          <div class="cake">
+            <Photo
+              name="hero"
+              sizes="(max-width: 760px) 140vw, 82vw"
+              alt="Our Black Forest cake with a slice pulled forward, revealing two golden almond meringues and whipped cream under dark chocolate shavings."
+            />
+          </div>
+          <Seal />
+          <p>
+            Crisp almond meringue, clouds of whipped cream and a shower of dark
+            chocolate. A Fort Worth tradition for over fifty years.
+          </p>
+          <div class="actions">
+            <a href={tel} class="button">
+              <Icon name="phone" />
+              Call to Order
+            </a>
+            <a class="text-link" href="#pastry-case">
+              Explore the Pastry Case <Icon name="down" />
+            </a>
+          </div>
+        </div>
+        <div class="panorama" aria-hidden="true"></div>
+      </section>
+      <Forest />
+      <Case />
+      <section id="story" class="story" aria-labelledby="story-title">
+        <div class="wrap section">
+          <div class="ornament">
+            <svg aria-hidden="true" viewBox="0 0 100 60">
+              <use href="#croissant" />
+            </svg>
+          </div>
+          <span class="label">Our story &nbsp; · &nbsp; Est. {founded}</span>
+          <h2 id="story-title">
+            A little Switzerland.
+            <br />
+            <em>A lot of Fort Worth.</em>
+          </h2>
+          <div class="story-body">
+            <p>
+              Hans Muller came to Fort Worth from Fischbach, Switzerland, to
+              work as a pastry chef at Ridglea Country Club. In {founded}, he
+              opened a bakery of his own on West Vickery Boulevard.
+            </p>
+            <p>
+              His son Hans Peter started out washing dishes and peeling
+              potatoes. Today he runs the shop, and the kids who grew up on
+              Black Forest birthday cake bring their own children in for a
+              slice.
+            </p>
+          </div>
+        </div>
+        <div class="panorama"></div>
+      </section>
+      <section
+        class="order wrap section pair"
+        id="order"
+        aria-labelledby="order-title"
+      >
+        <div>
+          <span class="label">Celebrations &amp; ordering</span>
+          <h2 id="order-title">
+            Some traditions
+            <br />
+            come in a<br />
+            <em>cake box.</em>
+          </h2>
+          <p>{shop.ordering}</p>
+          <a class="button" href={tel}>
+            <Icon name="phone" />
+            Call {phone}
+          </a>
+        </div>
+        <Photo
+          name="table"
+          alt="Serving a slice of almond meringue cake at the table."
+        />
+      </section>
+      <section
+        class="visit wrap section pair"
+        id="visit"
+        aria-labelledby="visit-title"
+      >
+        <img
+          class="store"
+          width="1511"
+          height="985"
+          loading="lazy"
+          src={media("shop.webp")}
+          alt="A red ink illustration of the Swiss Pastry Shop storefront and roof sign."
+        />
+        <div>
+          <span class="label">Visit the bakery</span>
+          <h2 id="visit-title">
+            Come see us
+            <br />
+            <em>on West Vickery.</em>
+          </h2>
+          <address>
+            <strong>{name}</strong>
+            <br />
+            {address.street}
+            <br />
+            {city}
+            <br />
+            <a href={tel}>{phone}</a>
+          </address>
+          <dl>
+            <div>
+              <dt>{days}</dt>
+              <dd>{times}</dd>
+            </div>
+            {closed && (
+              <div>
+                <dt>{closed}</dt>
+                <dd>Closed</dd>
+              </div>
+            )}
+            {shop.holidays.map((h) => (
+              <div>
+                <dt>{h.date}</dt>
+                <dd>
+                  {h.hours ? h.hours.opens + "–" + h.hours.closes : "Closed"}
+                </dd>
+              </div>
+            ))}
+          </dl>
+          <small>Holiday hours may vary.</small>
+          <div class="actions">
+            <a class="button" href={directions}>
+              <Icon name="pin" />
+              Get Directions
+            </a>
+            <a href={tel} class="text-link">
+              Call the Bakery <Icon name="phone" />
+            </a>
+          </div>
+          <a class="social" href={facebook}>
+            Visit Facebook <Icon name="external" />
+          </a>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <div class="wrap">
+        <div class="footer-main">
+          <div class="signature">
+            <a href="#top" aria-label={name + " home"}>
+              <span class="logo"></span>
+            </a>
+            <em>With love, from Fort Worth.</em>
+          </div>
+          <div>
+            <strong>Visit us</strong>
+            <a href={directions}>
+              {address.street}
+              <br />
+              {city}
+            </a>
+          </div>
+          <div>
+            <strong>Bakery hours</strong>
+            {days} &nbsp; {times}
+            {closed && <div>Closed {closed}</div>}
+          </div>
+          <div>
+            <strong>Get in touch</strong>
+            <div class="contact-links">
+              <a href={tel}>{phone}</a>
+              <a href={facebook}>
+                Facebook <Icon name="external" />
+              </a>
+            </div>
+          </div>
+        </div>
+        <div class="footer-base">
+          <nav aria-label="Footer">
+            {[...nav, ["order", "Ordering"]].map(([id, label]) => (
+              <a href={"#" + id}>{label}</a>
+            ))}
+          </nav>
+          <span>
+            © {new Date().getFullYear()} {name}
+          </span>
+          <a href="#top">
+            Back to top <Icon name="up" />
+          </a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,123 @@
+---
+import { tel } from "../content";
+import Photo from "./Photo.astro";
+import Icon from "./Icon.astro";
+const ingredients = [
+  [
+    "Almond meringue",
+    "Two crisp layers of toasted almond meringue give each forkful its crunch.",
+  ],
+  [
+    "Whipped cream",
+    "Fresh, lightly sweetened cream between the layers and all around the cake.",
+  ],
+  [
+    "Dark chocolate",
+    "Tiny sprinkles coat the sides. Thin, uneven splinters of dark chocolate tumble over the top.",
+  ],
+];
+---
+
+<section id="black-forest" class="forest" aria-labelledby="cake-heading">
+  <div class="wrap section pair">
+    <div class="cut">
+      <Photo
+        name="macro"
+        alt="Cross-section of the Uncake, with airy almond meringue, white whipped cream and dark chocolate shavings."
+      />
+      {ingredients.map(([name], i) => (
+        <button
+          aria-label={"0" + (i + 1) + " " + name}
+          aria-describedby={"note-" + i}
+          aria-pressed="false"
+          class="pin"
+        >
+          0{i + 1}
+          <span aria-hidden="true">{name}</span>
+        </button>
+      ))}
+    </div>
+    <div class="layers">
+      <span class="label">The Black Forest</span>
+      <h2 id="cake-heading">
+        Anatomy of
+        <br /> <em>the Uncake.</em>
+      </h2>
+      <p>
+        Looking for cherries and chocolate sponge? Our Black Forest has a
+        different kind of surprise.
+      </p>
+      <ol>
+        {ingredients.map(([name, description], i) => (
+          <li>
+            <span>0{i + 1}</span>
+            <div>
+              <h3>{name}</h3>
+              <p id={"note-" + i}>{description}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+      <a href={tel} class="button">
+        <Icon name="phone" />
+        Order a Black Forest Cake
+      </a>
+    </div>
+  </div>
+</section>
+<script>
+  const forest = document.querySelector<HTMLElement>(".forest")!;
+  const photo = forest.querySelector<HTMLElement>(".cut")!;
+  const points = forest.querySelectorAll<HTMLButtonElement>(".pin");
+  const rows = forest.querySelectorAll<HTMLElement>("li");
+  let selected = -1;
+  let manual = false;
+  function highlight(i: number) {
+    if (i === selected) return;
+    selected = i;
+    points.forEach((p, j) => {
+      p.setAttribute("aria-pressed", String(i === j));
+      rows[j].classList.toggle("selected", i === j);
+    });
+    photo.style.setProperty("--origin", ["42% 50%", "58% 63%", "62% 22%"][i]);
+  }
+  points.forEach((p, i) => {
+    p.onclick = () => {
+      manual = true;
+      highlight(i);
+    };
+  });
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  let pending = false;
+  function track() {
+    pending = false;
+    const bounds = photo.getBoundingClientRect();
+    if (bounds.bottom < 0 || bounds.top > innerHeight) {
+      manual = false;
+      return;
+    }
+    if (manual || reduce.matches) return;
+    const progress = (innerHeight * 0.55 - bounds.top) / bounds.height;
+    highlight(progress < 0.37 ? 0 : progress < 0.67 ? 1 : 2);
+    photo.style.setProperty(
+      "--scale",
+      String(1 + Math.max(0, Math.min(progress, 1)) * 0.055),
+    );
+  }
+  new IntersectionObserver(([entry]) => {
+    if (entry.isIntersecting) {
+      track();
+      window.addEventListener("scroll", onScroll, { passive: true });
+    } else {
+      window.removeEventListener("scroll", onScroll);
+      manual = false;
+    }
+  }).observe(forest);
+  function onScroll() {
+    if (!pending) {
+      pending = true;
+      requestAnimationFrame(track);
+    }
+  }
+  forest.classList.add("interactive");
+</script>

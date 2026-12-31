@@ -1,0 +1,30 @@
+---
+import { media } from "../content";
+interface Props {
+  name: string;
+  alt: string;
+  sizes?: string;
+}
+const { name, alt, sizes = "(max-width: 760px) 94vw, 44vw" } = Astro.props;
+const hero = name === "hero";
+const widths = hero ? [640, 960, 1280, 1536] : [480, 800, 1120];
+const set = (format: string) =>
+  widths
+    .map((w) => media(name + "-" + w + "." + format) + " " + w + "w")
+    .join(", ");
+---
+
+<picture>
+  <source type="image/avif" srcset={set("avif")} sizes={sizes} />
+  <img
+    src={media(name + "-" + widths[1] + ".webp")}
+    srcset={set("webp")}
+    sizes={sizes}
+    alt={alt}
+    width={hero ? 1536 : name === "macro" ? 1254 : 1122}
+    height={hero ? 1024 : name === "macro" ? 1254 : 1402}
+    decoding="async"
+    loading={hero ? "eager" : "lazy"}
+    fetchpriority={hero ? "high" : "auto"}
+  />
+</picture>

@@ -1,0 +1,21 @@
+node_modules/
+dist/
+.astro/
+public/media/
+.env*
+.DS_Store
+
+# Local handoff materials and unused photographic studies
+BRAND.html
+PRE-LAUNCH.md
+PROMPTS.md
+QA.md
+presentation.html
+originals/base.png
+originals/cap.png
+originals/close.png
+originals/dark.png
+originals/filling.png
+originals/process.png
+originals/second.png
+originals/shavings.png

@@ -1,0 +1,28 @@
+{
+  "name": "swiss-pastry-shop",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "node scripts/media.mjs && astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "media": "node scripts/media.mjs",
+    "predev": "npm run media"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "dependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@fontsource-variable/dm-sans": "^6.0.2",
+    "@fontsource-variable/fraunces": "^6.0.3",
+    "astro": "^6.4.8",
+    "sharp": "^0.35.6",
+    "typescript": "^5.9.3"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0"
+  }
+}

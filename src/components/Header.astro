@@ -1,0 +1,92 @@
+---
+import { nav, shop, tel } from "../content";
+import Icon from "./Icon.astro";
+---
+
+{shop.announcement && <aside class="announcement">{shop.announcement}</aside>}
+<header>
+  <nav class="mast" aria-label="Main">
+    <div class="left-links">
+      {nav.slice(0, 2).map(([id, label]) => (
+        <a href={"#" + id}>{label}</a>
+      ))}
+    </div>
+    <a href="#top" class="logo" aria-label={shop.name + " home"}></a>
+    <div class="right-links">
+      {nav.slice(2).map(([id, label]) => (
+        <a href={"#" + id}>{label}</a>
+      ))}
+      <a class="button" href={tel}>
+        <Icon name="phone" />
+        <span>Call to Order</span>
+      </a>
+    </div>
+    <button
+      class="menu"
+      aria-label="Open menu"
+      aria-expanded="false"
+      aria-controls="drawer"
+    >
+      <Icon name="menu" />
+      <Icon name="close" />
+    </button>
+  </nav>
+  <nav id="drawer" aria-label="Mobile" hidden>
+    {nav.map(([id, label]) => (
+      <a href={"#" + id}>
+        {label}
+        <Icon name="down" />
+      </a>
+    ))}
+    <a href="#order">
+      Ordering
+      <Icon name="down" />
+    </a>
+    <a class="button" href={tel}>
+      <Icon name="phone" /> Call to Order
+    </a>
+  </nav>
+  <noscript>
+    <nav class="fallback">
+      {nav.map(([id, label]) => (
+        <a href={"#" + id}>{label}</a>
+      ))}
+    </nav>
+  </noscript>
+</header>
+<script>
+  const trigger = document.querySelector<HTMLButtonElement>(".mast button")!;
+  const drawer = document.getElementById("drawer")!;
+  const toggle = (open: boolean) => {
+    trigger.setAttribute("aria-expanded", String(open));
+    trigger.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    drawer.hidden = !open;
+  };
+  trigger.onclick = () => toggle(drawer.hidden);
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !drawer.hidden) {
+      toggle(false);
+      trigger.focus();
+    }
+  });
+  const dismiss = (e: Event) => {
+    if (
+      e.target instanceof Element &&
+      !drawer.hidden &&
+      (!e.target.closest("header") || e.target.closest("a"))
+    )
+      toggle(false);
+  };
+  document.addEventListener("click", dismiss);
+  document.addEventListener("focusin", (e) => {
+    if (
+      !drawer.hidden &&
+      e.target instanceof Element &&
+      !e.target.closest("header")
+    )
+      toggle(false);
+  });
+  matchMedia("(min-width: 960px)").addEventListener("change", () =>
+    toggle(false),
+  );
+</script>
